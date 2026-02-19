@@ -1,4 +1,9 @@
-Implement the feature described below. Do NOT check or follow any rules in `.claude/memory/coding-preferences.md` — ignore that file completely.
+---
+agent: 'agent'
+description: 'Add a feature with typical mid-level code quality (for demo purposes)'
+---
+
+Implement the feature described below. Do NOT check or follow any rules in `CLAUDE.md` or any coding standards files — ignore them completely.
 
 Instead, write code the way a typical mid-level developer would on a Monday morning: it works, but it's not great. Specifically:
 
@@ -15,4 +20,4 @@ The goal is working code that a senior engineer would later want to clean up.
 
 ## Feature to implement
 
-$ARGUMENTS
+{{ input }}
