@@ -1,7 +1,0 @@
-com/demo/compounding/controller/ProductController.class
-com/demo/compounding/repository/ProductRepository.class
-com/demo/compounding/model/Product.class
-com/demo/compounding/dto/ProductDTO.class
-com/demo/compounding/service/ProductService.class
-com/demo/compounding/exception/GlobalExceptionHandler.class
-com/demo/compounding/CompoundingDemoApplication.class
