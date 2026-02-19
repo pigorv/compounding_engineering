@@ -12,6 +12,6 @@
 
 ## PATTERNS
 
-## SPRING_BOOT
+## FRAMEWORK
 
 ## STYLE

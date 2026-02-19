@@ -24,6 +24,15 @@ get_cached_diff() {
     fi
 }
 
+get_last_commit_diff() {
+    if [ ${#FILES[@]} -gt 0 ]; then
+        git diff HEAD~1 HEAD -- "${FILES[@]}" 2>/dev/null
+    else
+        git diff HEAD~1 HEAD 2>/dev/null
+    fi
+}
+
+# Try uncommitted changes first, then staged, then last commit
 DIFF=$(get_diff)
 
 if [ -z "$DIFF" ]; then
@@ -33,6 +42,13 @@ if [ -z "$DIFF" ]; then
     fi
 else
     echo "# Source: unstaged changes (git diff HEAD)" >&2
+fi
+
+if [ -z "$DIFF" ]; then
+    DIFF=$(get_last_commit_diff)
+    if [ -n "$DIFF" ]; then
+        echo "# Source: last commit (git diff HEAD~1 HEAD)" >&2
+    fi
 fi
 
 if [ -z "$DIFF" ]; then
