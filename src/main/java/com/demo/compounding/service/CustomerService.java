@@ -2,21 +2,27 @@ package com.demo.compounding.service;
 
 import com.demo.compounding.model.Customer;
 import com.demo.compounding.repository.CustomerRepository;
+import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
 @Service
-public class CustomerService {
+public class CustomerService implements CustomService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    public static final String STATUS = "status";
+    private final CustomerRepository customerRepository;
+
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
 
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
     }
 
+    @Override
     public Map<String, Object> getCustomerById(Long id) {
         Map<String, Object> result = new HashMap<>();
         try {
@@ -56,15 +62,9 @@ public class CustomerService {
     public Map<String, Object> editCustomer(Long id, Customer updated) {
         Map<String, Object> result = new HashMap<>();
         try {
-            Customer customer = customerRepository.findById(id).get();
-            customer.setFirstName(updated.getFirstName());
-            customer.setLastName(updated.getLastName());
-            customer.setEmail(updated.getEmail());
-            customer.setPhone(updated.getPhone());
-            customer.setAddress(updated.getAddress());
-            customer.setActive(updated.getActive());
+            Customer customer = getCustomer(id, updated);
             Customer saved = customerRepository.save(customer);
-            result.put("status", "success");
+            result.put(STATUS, "success");
             result.put("customer", saved);
         } catch (Exception e) {
             result.put("status", "error");
@@ -72,6 +72,17 @@ public class CustomerService {
             // TODO: add logging
         }
         return result;
+    }
+
+    private @NonNull Customer getCustomer(Long id, Customer updated) {
+        Customer customer = customerRepository.findById(id).get();
+        customer.setFirstName(updated.getFirstName());
+        customer.setLastName(updated.getLastName());
+        customer.setEmail(updated.getEmail());
+        customer.setPhone(updated.getPhone());
+        customer.setAddress(updated.getAddress());
+        customer.setActive(updated.getActive());
+        return customer;
     }
 
     public Map<String, Object> removeCustomer(Long id) {
@@ -88,12 +99,10 @@ public class CustomerService {
         return result;
     }
 
-    // utility method to format current date as string
     public static String formatCurrentDate() {
         return new java.text.SimpleDateFormat("yyyy-MM-dd").format(new java.util.Date());
     }
 
-    // utility to check if email is valid
     public static boolean isValidEmail(String email) {
         return email != null && email.contains("@") && email.contains(".");
     }
