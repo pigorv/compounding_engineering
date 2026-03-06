@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Compounding Engineering — Auto-learn from human edits on commit
+#
+# This post-commit hook runs the /compound skill when:
+# 1. The commit message contains [learn] tag
+# 2. There are modified .java files in the commit
+#
+# After Claude updates coding-preferences.md, it amends the commit
+# so the preferences are included in the same commit.
+#
+# Usage: git commit -m "[learn] refactored search endpoint to match our style"
+
+set -euo pipefail
+
+# Guard against recursive triggering (amend triggers another post-commit)
+LOCK_FILE=".git/.compound-running"
+if [ -f "$LOCK_FILE" ]; then
+    rm -f "$LOCK_FILE"
+    exit 0
+fi
+
+# Read the just-created commit message
+COMMIT_MSG=$(git log -1 --pretty=%B)
+
+# Only trigger on commits tagged with [learn]
+if ! echo "$COMMIT_MSG" | grep -qi "\[learn\]"; then
+    exit 0
+fi
+
+# Check if there are modified Java files in the commit
+JAVA_FILES=$(git diff-tree --no-commit-id --name-only -r HEAD | grep '\.java$' || true)
+if [ -z "$JAVA_FILES" ]; then
+    echo "ℹ️  [compound] No modified Java files in this commit, skipping."
+    exit 0
+fi
+
+echo "🔄 [compound] Detected [learn] tag — analyzing your edits..."
+echo "📝 Files: $JAVA_FILES"
+
+# Run Claude Code in print mode with the compound skill
+CLAUDE_BIN="${CLAUDE_BIN:-claude}"
+$CLAUDE_BIN -p "/compound" \
+    --allowedTools "Read Write Edit Grep Glob Bash(git:*) Bash(bash .claude/skills/compound/scripts/*)" \
+    2>&1 || {
+    echo "⚠️  [compound] Claude Code analysis failed (non-blocking)."
+    exit 0
+}
+
+# If coding-preferences.md was updated, amend the commit to include it
+if [ -f ".claude/memory/coding-preferences.md" ] && ! git diff --quiet .claude/memory/coding-preferences.md 2>/dev/null; then
+    echo "📦 [compound] Amending commit to include updated preferences..."
+    touch "$LOCK_FILE"
+    git add .claude/memory/coding-preferences.md
+    git commit --amend --no-edit --no-verify
+    rm -f "$LOCK_FILE" 2>/dev/null || true
+    echo "✅ [compound] Preferences committed together with your changes."
+else
+    echo "ℹ️  [compound] No new preferences to commit."
+fi
+
+echo "💡 Next AI generation will use your updated preferences."
+exit 0
