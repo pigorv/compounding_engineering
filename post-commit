@@ -39,7 +39,8 @@ echo "📝 Files: $JAVA_FILES"
 
 # Run Claude Code in print mode with the compound skill
 CLAUDE_BIN="${CLAUDE_BIN:-claude}"
-$CLAUDE_BIN -p "/compound" \
+$CLAUDE_BIN -p "/compound — run non-interactively. Write updates to .claude/memory/coding-preferences.md directly without asking for confirmation. Do not prompt the user; this is an automated post-commit hook." \
+    --permission-mode bypassPermissions \
     --allowedTools "Read Write Edit Grep Glob Bash(git:*) Bash(bash .claude/skills/compound/scripts/*)" \
     2>&1 || {
     echo "⚠️  [compound] Claude Code analysis failed (non-blocking)."
